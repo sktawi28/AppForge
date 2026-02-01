@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AppForge - منصة إدارة التطبيقات</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Cairo', sans-serif; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        .sidebar-item.active { background-color: #2563eb; color: white; }
+        .phone-frame {
+            width: 300px;
+            height: 580px;
+            background: #111;
+            border-radius: 3rem;
+            padding: 12px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            position: relative;
+            border: 6px solid #222;
+        }
+        .phone-screen {
+            width: 100%;
+            height: 100%;
+            background: white;
+            border-radius: 2.2rem;
+            overflow: hidden;
+            position: relative;
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        
+        .btn-danger-outline {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 8px 12px;
+            border-radius: 12px;
+            color: #dc2626;
+            background-color: #fef2f2;
+            border: 1px solid #fee2e2;
+            transition: all 0.2s ease-in-out;
+            font-weight: 600;
+            font-size: 0.875rem;
+        }
+        .btn-danger-outline:hover {
+            background-color: #dc2626;
+            color: white;
+            border-color: #dc2626;
+            box-shadow: 0 4px 6px -1px rgba(220, 38, 38, 0.2);
+        }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800">
+
+    <div class="flex min-h-screen">
+        <!-- Sidebar -->
+        <aside class="w-64 bg-slate-900 p-6 flex flex-col gap-8 fixed h-full shadow-2xl z-10 text-white">
+            <div class="flex items-center gap-3 px-2">
+                <div class="w-12 h-12 bg-white/10 rounded-xl flex items-center justify-center overflow-hidden border border-white/20">
+                    <img src="icon.png" alt="AppForge Logo" class="w-full h-full object-cover" onerror="this.parentElement.innerHTML='<i data-lucide=\'zap\' class=\'text-blue-500 fill-current\'></i>'; lucide.createIcons();">
+                </div>
+                <h1 class="text-2xl font-bold tracking-tight">AppForge</h1>
+            </div>
+
+            <nav class="flex flex-col gap-2" id="sidebar-nav">
+                <button onclick="showTab('dashboard')" id="btn-dashboard" class="sidebar-item active w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-all text-gray-400 hover:bg-gray-800">
+                    <i data-lucide="layout-dashboard"></i> <span>لوحة التحكم</span>
+                </button>
+                <button onclick="showTab('editor')" id="btn-editor" class="sidebar-item w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-all text-gray-400 hover:bg-gray-800">
+                    <i data-lucide="code-2"></i> <span>محرر الأكواد</span>
+                </button>
+                <button onclick="showTab('upload')" id="btn-upload" class="sidebar-item w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-all text-gray-400 hover:bg-gray-800">
+                    <i data-lucide="upload-cloud"></i> <span>رفع تطبيق</span>
+                </button>
+                <button onclick="showTab('ads')" id="btn-ads" class="sidebar-item w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-all text-gray-400 hover:bg-gray-800">
+                    <i data-lucide="megaphone"></i> <span>إعلانات الميزات</span>
+                </button>
+                <button onclick="showTab('settings')" id="btn-settings" class="sidebar-item w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-all text-gray-400 hover:bg-gray-800">
+                    <i data-lucide="settings"></i> <span>إعدادات المنصة</span>
+                </button>
+            </nav>
+
+            <div class="mt-auto p-4 rounded-xl border border-gray-700 bg-gray-800/50">
+                <p class="text-[10px] text-gray-500 mb-1">النظام</p>
+                <p class="text-sm font-bold truncate">AppForge v1.0.0</p>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-1 mr-64 p-8">
+            
+            <!-- Dashboard Tab -->
+            <div id="dashboard" class="tab-content active">
+                <h2 class="text-2xl font-bold mb-6">إدارة التطبيقات النشطة</h2>
+                <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+                    <div class="p-6 border-b border-gray-50 flex justify-between items-center bg-gray-50/50">
+                        <h3 class="font-bold text-gray-800 flex items-center gap-2">
+                            <i data-lucide="list" class="text-blue-500"></i> القائمة الشاملة
+                        </h3>
+                        <span id="app-count" class="bg-blue-600 text-white px-3 py-1 rounded-full text-xs font-bold">0 تطبيقات</span>
+                    </div>
+                    <div class="overflow-x-auto p-4">
+                        <table class="w-full text-right border-collapse">
+                            <thead>
+                                <tr class="text-gray-400 text-sm border-b">
+                                    <th class="p-4 font-medium">التطبيق</th>
+                                    <th class="p-4 font-medium">النوع</th>
+                                    <th class="p-4 font-medium">الحالة</th>
+                                    <th class="p-4 font-medium">الإجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody id="apps-table-body">
+                                <!-- سيتم توليدها برمجياً -->
+                            </tbody>
+                        </table>
+                        <div id="empty-state" class="py-20 text-center text-gray-400">
+                            <i data-lucide="folder-open" class="mx-auto mb-4 opacity-20" size="64"></i>
+                            <p>لا توجد تطبيقات مضافة حالياً. ابدأ بإضافة تطبيقك الأول!</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Editor Tab -->
+            <div id="editor" class="tab-content">
+                <h2 class="text-2xl font-bold mb-6">محرر تطبيقات HTML - AppForge</h2>
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 h-[75vh]">
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 flex flex-col">
+                        <input type="text" id="html-app-name" placeholder="اسم التطبيق الجديد..." class="w-full p-3 border rounded-xl mb-4 focus:ring-2 focus:ring-blue-500 outline-none border-gray-200">
+                        <textarea id="html-editor" dir="ltr" class="flex-1 w-full p-4 bg-gray-900 text-blue-400 font-mono text-sm rounded-xl resize-none outline-none border-none">
+<!DOCTYPE html>
+<html>
+<body style="background:#fff; font-family:sans-serif; text-align:center; padding:40px;">
+  <h1 style="color:#2563eb;">مرحباً بك في AppForge</h1>
+  <p style="color:#64748b;">هذا التطبيق يعمل مباشرة عبر الكود</p>
+  <div style="margin-top:20px; padding:20px; border:2px dashed #cbd5e1; border-radius:15px;">
+    ابدأ بتعديل هذا المحتوى
+  </div>
+</body>
+</html></textarea>
+                        <div class="mt-4 grid grid-cols-2 gap-4">
+                            <button onclick="updatePreview('preview-frame', 'html-editor')" class="bg-slate-800 text-white py-3 rounded-xl font-bold flex items-center justify-center gap-2 hover:bg-black transition-all">
+                                <i data-lucide="eye" size="18"></i> معاينة
+                            </button>
+                            <button onclick="saveAndBuild()" class="bg-blue-600 text-white py-3 rounded-xl font-bold flex items-center justify-center gap-2 hover:bg-blue-700 transition-all shadow-lg">
+                                <i data-lucide="package" size="18"></i> حفظ وبناء APK
+                            </button>
+                        </div>
+                    </div>
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 flex items-center justify-center">
+                        <div class="phone-frame">
+                            <div class="absolute top-0 left-1/2 transform -translate-x-1/2 w-32 h-6 bg-black rounded-b-2xl z-20"></div>
+                            <div class="phone-screen">
+                                <iframe id="preview-frame" class="w-full h-full border-none"></iframe>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Upload Tab -->
+            <div id="upload" class="tab-content">
+                <h2 class="text-2xl font-bold mb-6">رفع حزم تطبيقات خارجية</h2>
+                <div class="max-w-2xl mx-auto bg-white p-10 rounded-3xl shadow-sm border border-gray-100">
+                    <div id="drop-zone" onclick="document.getElementById('file-input').click()" class="border-4 border-dashed border-gray-100 rounded-3xl p-16 text-center hover:border-blue-200 hover:bg-blue-50/30 transition-all cursor-pointer group mb-8">
+                        <div class="w-20 h-20 bg-blue-50 rounded-2xl flex items-center justify-center mx-auto mb-6 group-hover:scale-110 transition-transform">
+                            <i data-lucide="upload" class="text-blue-600" size="40"></i>
+                        </div>
+                        <h4 class="text-xl font-bold text-gray-800 mb-2">اختر ملف APK أو AAB</h4>
+                        <p id="file-name-display" class="text-gray-400 text-sm">اسحب الملف هنا أو انقر للتصفح</p>
+                        <input type="file" id="file-input" class="hidden" accept=".apk,.aab" onchange="handleFileSelect(this)">
+                    </div>
+                    
+                    <div id="upload-progress-container" class="hidden space-y-3 mb-8 p-6 bg-slate-50 rounded-2xl border border-slate-100">
+                        <div class="flex justify-between text-sm font-bold text-slate-600">
+                            <span id="upload-status-text">جاري تحليل الحزمة...</span>
+                            <span id="progress-percent">0%</span>
+                        </div>
+                        <div class="w-full bg-slate-200 h-3 rounded-full overflow-hidden">
+                            <div id="progress-bar" class="bg-blue-600 h-full w-0 transition-all duration-300 shadow-[0_0_10px_rgba(37,99,235,0.5)]"></div>
+                        </div>
+                    </div>
+
+                    <div class="space-y-4 mb-8">
+                        <label class="block text-sm font-bold text-gray-600">اسم التطبيق</label>
+                        <input type="text" id="upload-app-name" placeholder="أدخل اسم التطبيق المرفوع" class="w-full p-4 bg-gray-50 border border-gray-200 rounded-2xl outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    <button id="upload-confirm-btn" onclick="simulateUpload()" class="w-full bg-blue-600 text-white py-4 rounded-2xl font-bold text-lg hover:bg-blue-700 shadow-xl shadow-blue-100 transition-all">تأكيد الإضافة إلى AppForge</button>
+                </div>
+            </div>
+
+            <!-- Ads Tab -->
+            <div id="ads" class="tab-content">
+                <h2 class="text-2xl font-bold mb-6">نظام إعلانات AppForge</h2>
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                    <!-- Ads Controls -->
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 space-y-6 overflow-y-auto max-h-[80vh]">
+                        <div class="space-y-4">
+                            <h4 class="font-bold border-r-4 border-blue-500 pr-3">الإعدادات الأساسية</h4>
+                            <div>
+                                <label class="block text-xs font-bold text-gray-400 mb-2 uppercase">التطبيق المستهدف</label>
+                                <select id="ad-target-app" class="w-full p-3 bg-gray-50 border rounded-xl outline-none" onchange="updateAdPreview()">
+                                    <!-- يتم تعبئتها برمجياً -->
+                                </select>
+                            </div>
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs font-bold text-gray-400 mb-2 uppercase">نوع الإعلان</label>
+                                    <select id="ad-type" class="w-full p-3 bg-gray-50 border rounded-xl outline-none text-sm" onchange="updateAdPreview()">
+                                        <option value="popup">نافذة Pop-up</option>
+                                        <option value="banner">بانر ثابت</option>
+                                        <option value="fullscreen">شاشة كاملة</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-gray-400 mb-2 uppercase">الموضع</label>
+                                    <select id="ad-pos" class="w-full p-3 bg-gray-50 border rounded-xl outline-none text-sm" onchange="updateAdPreview()">
+                                        <option value="center">المنتصف</option>
+                                        <option value="top">الأعلى</option>
+                                        <option value="bottom">الأسفل</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="space-y-4">
+                            <h4 class="font-bold border-r-4 border-indigo-500 pr-3">حجم الإعلان</h4>
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs font-bold text-gray-400 mb-1 uppercase text-right">العرض</label>
+                                    <input type="text" id="ad-width" value="85%" class="w-full p-3 bg-gray-50 border rounded-xl outline-none text-center font-mono text-sm" oninput="updateAdPreview()">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-gray-400 mb-1 uppercase text-right">الطول</label>
+                                    <input type="text" id="ad-height" value="auto" class="w-full p-3 bg-gray-50 border rounded-xl outline-none text-center font-mono text-sm" oninput="updateAdPreview()">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="space-y-4">
+                            <h4 class="font-bold border-r-4 border-orange-500 pr-3">المحتوى المرئي</h4>
+                            <div class="p-4 border border-dashed rounded-xl bg-gray-50 text-center">
+                                <input type="file" id="ad-file-input" class="hidden" accept="image/*,video/*" onchange="handleAdFile(this)">
+                                <button onclick="document.getElementById('ad-file-input').click()" class="text-sm bg-white border px-4 py-2 rounded-lg font-bold hover:shadow-sm">رفع صورة أو فيديو</button>
+                                <p id="ad-file-name" class="text-[10px] text-gray-400 mt-2 truncate">لم يتم اختيار ملف</p>
+                            </div>
+                            <div class="flex items-center justify-between p-3 bg-blue-50 rounded-xl">
+                                <span class="text-sm font-bold text-blue-800">إمكانية الإغلاق (X)</span>
+                                <input type="checkbox" id="ad-closeable" checked class="w-5 h-5 accent-blue-600" onchange="updateAdPreview()">
+                            </div>
+                        </div>
+
+                        <button onclick="publishAd()" class="w-full bg-blue-600 text-white py-4 rounded-xl font-bold shadow-lg hover:bg-blue-700 transition-all flex items-center justify-center gap-2">
+                            <i data-lucide="send" size="20"></i> نشر التحديث في التطبيقات
+                        </button>
+                    </div>
+
+                    <!-- Live Ad Preview -->
+                    <div class="lg:col-span-2 bg-white p-6 rounded-2xl shadow-sm border border-gray-100 flex flex-col items-center">
+                        <div class="flex justify-between w-full mb-4 items-center px-4">
+                            <h3 class="font-bold text-gray-800">معاينة حية (تجربة العميل)</h3>
+                        </div>
+                        <div class="phone-frame scale-95 origin-top">
+                            <div class="phone-screen bg-slate-200">
+                                <div id="ad-preview-container" class="w-full h-full relative">
+                                    <iframe id="ad-app-iframe" class="w-full h-full border-none"></iframe>
+                                    
+                                    <!-- Ad Dynamic Overlay -->
+                                    <div id="live-ad-overlay" class="absolute inset-0 flex pointer-events-none transition-all duration-300 opacity-0 bg-black/20">
+                                        <div id="ad-box" class="bg-white shadow-2xl relative pointer-events-auto overflow-hidden transition-all duration-500">
+                                            <!-- Close Button -->
+                                            <button id="ad-close-btn" class="absolute top-2 left-2 z-50 w-6 h-6 bg-black/50 text-white rounded-full flex items-center justify-center">
+                                                <i data-lucide="x" size="14"></i>
+                                            </button>
+                                            
+                                            <div id="ad-media-container" class="w-full h-full flex flex-col items-center justify-center">
+                                                <div class="p-4 text-center">
+                                                    <p class="font-bold text-blue-600 text-sm">محتوى الإعلان</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mt-4 flex gap-3">
+                            <button onclick="testAdAnim()" class="text-xs bg-indigo-50 text-indigo-600 px-5 py-2 rounded-full font-bold border border-indigo-100">تجربة الأنيميشن</button>
+                            <button onclick="updateAdPreview()" class="text-xs bg-gray-100 text-gray-600 px-5 py-2 rounded-full font-bold border border-gray-200">إعادة تعيين</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Settings Tab -->
+            <div id="settings" class="tab-content">
+                <h2 class="text-2xl font-bold mb-6 text-red-600">إعدادات AppForge</h2>
+                <div class="max-w-xl bg-white p-8 rounded-3xl border border-red-100 shadow-sm">
+                    <div class="space-y-6">
+                        <div class="flex items-center justify-between p-4 bg-gray-50 rounded-2xl border">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 bg-white rounded-xl flex items-center justify-center shadow-sm text-blue-600">
+                                    <i data-lucide="shield-check"></i>
+                                </div>
+                                <span class="font-bold">تشفير تلقائي للحزم</span>
+                            </div>
+                            <input type="checkbox" checked class="w-6 h-6 accent-blue-600 cursor-pointer">
+                        </div>
+                        
+                        <div class="p-4 bg-red-50 rounded-2xl border border-red-100">
+                             <h4 class="font-bold text-red-800 mb-2 flex items-center gap-2 text-sm">
+                                 <i data-lucide="alert-triangle" size="16"></i> إجراءات خطيرة
+                             </h4>
+                             <p class="text-[11px] text-red-600 mb-4 leading-relaxed">تصفير المنصة سيؤدي لحذف كافة التطبيقات المضافة والبيانات الحالية لـ AppForge.</p>
+                             <button onclick="resetPlatform()" class="w-full py-4 bg-red-600 text-white font-bold hover:bg-red-700 active:scale-95 rounded-xl transition-all flex items-center justify-center gap-3 shadow-lg shadow-red-200">
+                                <i data-lucide="trash-2" size="20"></i> مسح كافة بيانات AppForge
+                             </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-10 left-10 bg-slate-900 text-white px-8 py-4 rounded-2xl shadow-2xl opacity-0 transform translate-y-10 transition-all duration-300 pointer-events-none z-[100] flex items-center gap-3">
+        <i id="toast-icon" data-lucide="check-circle" class="text-green-400"></i>
+        <span id="toast-text">تمت العملية بنجاح!</span>
+    </div>
+
+    <script>
+        // State
+        let apps = [];
+        let currentAdMedia = null;
+
+        // Tab System
+        window.showTab = function(tabId) {
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.sidebar-item').forEach(btn => btn.classList.remove('active'));
+            
+            const targetTab = document.getElementById(tabId);
+            const targetBtn = document.getElementById('btn-' + tabId);
+            
+            if (targetTab) targetTab.classList.add('active');
+            if (targetBtn) targetBtn.classList.add('active');
+            
+            if (tabId === 'dashboard') renderAppsTable();
+            if (tabId === 'ads') populateAdTargets();
+            if (tabId === 'editor') updatePreview('preview-frame', 'html-editor');
+            
+            // Re-run Lucide for newly shown icons
+            lucide.createIcons();
+        }
+
+        // Render Dashboard
+        function renderAppsTable() {
+            const tbody = document.getElementById('apps-table-body');
+            const emptyState = document.getElementById('empty-state');
+            if (!tbody) return;
+
+            tbody.innerHTML = '';
+            document.getElementById('app-count').innerText = apps.length + ' تطبيقات';
+
+            if(apps.length === 0) {
+                emptyState.classList.remove('hidden');
+                return;
+            }
+            emptyState.classList.add('hidden');
+
+            apps.forEach(app => {
+                const tr = document.createElement('tr');
+                tr.className = "border-b border-gray-50 hover:bg-blue-50/20 transition-all group";
+                tr.innerHTML = `
+                    <td class="p-4">
+                        <div class="flex items-center gap-4">
+                            <div class="w-10 h-10 rounded-xl bg-blue-50 flex items-center justify-center text-blue-600 transition-transform group-hover:scale-110">
+                                <i data-lucide="${app.type === 'HTML' ? 'code' : 'package-2'}" size="20"></i>
+                            </div>
+                            <div>
+                                <p class="font-bold text-gray-800 text-sm">${app.name}</p>
+                                <p class="text-[10px] text-gray-400 uppercase tracking-widest">ID: ${app.id}</p>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="p-4"><span class="text-xs font-mono px-2 py-1 bg-gray-100 rounded-md text-gray-500">${app.type}</span></td>
+                    <td class="p-4">
+                        <span class="px-3 py-1 rounded-full text-[10px] font-bold shadow-sm ${
+                            app.maintenance ? 'bg-orange-100 text-orange-600' : 
+                            (app.status === 'active' ? 'bg-green-100 text-green-600' : 'bg-red-100 text-red-600')
+                        }">
+                            ${app.maintenance ? 'صيانة' : (app.status === 'active' ? 'نشط' : 'معطل')}
+                        </span>
+                    </td>
+                    <td class="p-4 text-left">
+                        <div class="flex items-center justify-end gap-2">
+                            <button onclick="toggleMaintenance(${app.id})" title="وضع الصيانة" class="p-2 rounded-lg hover:bg-orange-100 text-orange-400 transition-colors border border-transparent hover:border-orange-200"><i data-lucide="wrench" size="18"></i></button>
+                            <button onclick="toggleStatus(${app.id})" title="تعطيل/تفعيل" class="p-2 rounded-lg hover:bg-gray-100 text-gray-400 transition-colors border border-transparent hover:border-gray-200"><i data-lucide="power" size="18"></i></button>
+                            <button onclick="deleteApp(${app.id})" title="حذف التطبيق" class="btn-danger-outline">
+                                <i data-lucide="trash-2" size="16"></i> <span>حذف</span>
+                            </button>
+                        </div>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+            lucide.createIcons();
+        }
+
+        // App Actions
+        window.toggleMaintenance = function(id) {
+            const app = apps.find(a => a.id === id);
+            if (app) {
+                app.maintenance = !app.maintenance;
+                showToast(`تم ${app.maintenance ? 'تفعيل' : 'إلغاء'} وضع الصيانة لـ ${app.name}`);
+                renderAppsTable();
+            }
+        }
+
+        window.toggleStatus = function(id) {
+            const app = apps.find(a => a.id === id);
+            if (app) {
+                app.status = app.status === 'active' ? 'disabled' : 'active';
+                showToast(`تغيرت حالة التطبيق إلى: ${app.status === 'active' ? 'نشط' : 'معطل'}`);
+                renderAppsTable();
+            }
+        }
+
+        window.deleteApp = function(id) {
+            const app = apps.find(a => a.id === id);
+            if(app && confirm(`هل أنت متأكد من حذف التطبيق "${app.name}" نهائياً؟`)) {
+                apps = apps.filter(a => a.id !== id);
+                showToast('تم حذف التطبيق بنجاح', 'trash-2', 'red');
+                renderAppsTable();
+            }
+        }
+
+        // Editor Preview
+        window.updatePreview = function(frameId, editorId) {
+            const editor = document.getElementById(editorId);
+            const iframe = document.getElementById(frameId);
+            if (editor && iframe) {
+                iframe.srcdoc = editor.value;
+            }
+        }
+
+        window.saveAndBuild = function() {
+            const nameInput = document.getElementById('html-app-name');
+            const editor = document.getElementById('html-editor');
+            if (!nameInput || !nameInput.value) {
+                showToast('يرجى كتابة اسم للتطبيق أولاً', 'alert-circle', 'orange');
+                return;
+            }
+            
+            showToast('جاري بناء حزمة AppForge APK...');
+            setTimeout(() => {
+                apps.push({ 
+                    id: Date.now(), 
+                    name: nameInput.value, 
+                    type: 'HTML', 
+                    status: 'active', 
+                    maintenance: false, 
+                    code: editor ? editor.value : '' 
+                });
+                showToast('تم بناء التطبيق وإضافته بنجاح!');
+                showTab('dashboard');
+            }, 1500);
+        }
+
+        // Upload Logic
+        window.handleFileSelect = function(input) {
+            const display = document.getElementById('file-name-display');
+            const nameInput = document.getElementById('upload-app-name');
+            if(input.files && input.files[0]) {
+                const file = input.files[0];
+                if (display) display.innerText = "تم اختيار: " + file.name;
+                if (nameInput) nameInput.value = file.name.split('.')[0];
+            }
+        }
+
+        window.simulateUpload = function() {
+            const fileInput = document.getElementById('file-input');
+            const nameInput = document.getElementById('upload-app-name');
+            
+            if(!fileInput || !fileInput.files[0]) {
+                showToast('يرجى اختيار ملف أولاً', 'alert-circle', 'orange');
+                return;
+            }
+            if(!nameInput || !nameInput.value) {
+                showToast('يرجى تحديد اسم للتطبيق', 'alert-circle', 'orange');
+                return;
+            }
+
+            const fileName = fileInput.files[0].name;
+            const container = document.getElementById('upload-progress-container');
+            const bar = document.getElementById('progress-bar');
+            const percent = document.getElementById('progress-percent');
+            
+            if (container) container.classList.remove('hidden');
+            let w = 0;
+            const timer = setInterval(() => {
+                w += 4;
+                if (bar) bar.style.width = w + '%';
+                if (percent) percent.innerText = w + '%';
+                if(w >= 100) {
+                    clearInterval(timer);
+                    
+                    const mockContent = `
+                        <!DOCTYPE html>
+                        <html>
+                        <body style="margin:0; font-family:sans-serif; background:#f0f2f5;">
+                            <div style="background:#2563eb; color:white; padding:20px; text-align:center;">
+                                <h2 style="margin:0;">${nameInput.value}</h2>
+                                <p style="font-size:12px; opacity:0.8;">تم استخراجه من حزمة ${fileName}</p>
+                            </div>
+                            <div style="padding:20px; text-align:center;">
+                                <div style="width:80px; height:80px; background:#e2e8f0; border-radius:20px; margin:20px auto; display:flex; align-items:center; justify-content:center; color:#94a3b8;">
+                                    <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>
+                                </div>
+                                <h3 style="color:#1e293b;">مرحباً بك في التطبيق المرفوع</h3>
+                                <p style="color:#64748b; font-size:14px; line-height:1.6;">هذه هي واجهة المستخدم الافتراضية المستخرجة تلقائياً من الملف المرفوع.</p>
+                            </div>
+                        </body>
+                        </html>
+                    `;
+
+                    apps.push({ 
+                        id: Date.now(), 
+                        name: nameInput.value, 
+                        type: fileName.toUpperCase().endsWith('.AAB') ? 'AAB' : 'APK', 
+                        status: 'active', 
+                        maintenance: false, 
+                        code: mockContent 
+                    });
+                    
+                    showToast('تمت قراءة حزمة التطبيق ومعالجتها بنجاح');
+                    setTimeout(() => {
+                        if (container) container.classList.add('hidden');
+                        showTab('dashboard');
+                    }, 800);
+                }
+            }, 50);
+        }
+
+        // Ads Logic
+        window.populateAdTargets = function() {
+            const select = document.getElementById('ad-target-app');
+            if(!select) return;
+            select.innerHTML = '<option value="all">جميع تطبيقات AppForge</option>';
+            apps.forEach(app => {
+                select.innerHTML += `<option value="${app.id}">${app.name}</option>`;
+            });
+            updateAdPreview();
+        }
+
+        window.handleAdFile = function(input) {
+            const nameDisplay = document.getElementById('ad-file-name');
+            if(input.files && input.files[0]) {
+                const file = input.files[0];
+                if (nameDisplay) nameDisplay.innerText = file.name;
+                if(currentAdMedia) URL.revokeObjectURL(currentAdMedia.url);
+                currentAdMedia = {
+                    url: URL.createObjectURL(file),
+                    type: file.type.startsWith('video') ? 'video' : 'image'
+                };
+                updateAdPreview();
+            }
+        }
+
+        window.updateAdPreview = function() {
+            const adTypeSelect = document.getElementById('ad-type');
+            const adPosSelect = document.getElementById('ad-pos');
+            const adWidthInput = document.getElementById('ad-width');
+            const adHeightInput = document.getElementById('ad-height');
+            const adCloseableCheck = document.getElementById('ad-closeable');
+            const adTargetSelect = document.getElementById('ad-target-app');
+
+            if (!adTypeSelect) return;
+
+            const type = adTypeSelect.value;
+            const pos = adPosSelect.value;
+            const width = adWidthInput.value || '85%';
+            const height = adHeightInput.value || 'auto';
+            const closeable = adCloseableCheck.checked;
+            const appId = adTargetSelect.value;
+
+            const overlay = document.getElementById('live-ad-overlay');
+            const adBox = document.getElementById('ad-box');
+            const mediaBox = document.getElementById('ad-media-container');
+            const closeBtn = document.getElementById('ad-close-btn');
+            const iframe = document.getElementById('ad-app-iframe');
+
+            if (iframe) {
+                if(appId === 'all') {
+                    iframe.srcdoc = '<div style="padding:40px; text-align:center; background:#f8fafc; height:100%;"><h3>لوحة AppForge</h3><p>المحتوى الافتراضي للتطبيقات المدارة.</p></div>';
+                } else {
+                    const app = apps.find(a => a.id == appId);
+                    iframe.srcdoc = (app && app.code) || `<div style="padding:40px; text-align:center; background:#f8fafc; height:100%;"><h3>المحتوى</h3></div>`;
+                }
+            }
+
+            if (overlay) {
+                overlay.className = "absolute inset-0 flex transition-all duration-300 opacity-100 bg-black/10";
+                if(pos === 'center') overlay.classList.add('items-center', 'justify-center');
+                if(pos === 'top') overlay.classList.add('items-start', 'justify-center', 'pt-10');
+                if(pos === 'bottom') overlay.classList.add('items-end', 'justify-center', 'pb-10');
+            }
+
+            if (adBox) {
+                adBox.style.width = type === 'fullscreen' ? '100%' : width;
+                adBox.style.height = type === 'fullscreen' ? '100%' : height;
+                
+                if(type === 'fullscreen') {
+                    adBox.className = "bg-blue-700 text-white relative pointer-events-auto overflow-hidden shadow-none";
+                    if (overlay) overlay.className = "absolute inset-0 z-50 transition-all opacity-100";
+                } else if(type === 'banner') {
+                    adBox.className = "bg-white border-t-4 border-blue-600 shadow-xl relative pointer-events-auto overflow-hidden";
+                    adBox.style.width = '100%';
+                    if (overlay) overlay.className = "absolute inset-0 flex items-end justify-center pointer-events-none opacity-100";
+                } else {
+                    adBox.className = "bg-white shadow-2xl rounded-3xl relative pointer-events-auto overflow-hidden border border-gray-100";
+                }
+            }
+
+            if (closeBtn) closeBtn.style.display = closeable ? 'flex' : 'none';
+
+            if (mediaBox) {
+                if(currentAdMedia) {
+                    if(currentAdMedia.type === 'video') {
+                        mediaBox.innerHTML = `<video src="${currentAdMedia.url}" autoplay muted loop class="w-full h-full object-cover"></video>`;
+                    } else {
+                        mediaBox.innerHTML = `<img src="${currentAdMedia.url}" class="w-full h-full object-cover">`;
+                    }
+                } else {
+                    mediaBox.innerHTML = `<div class="p-6 text-center"><i data-lucide="image" class="mx-auto text-gray-200 mb-2" size="32"></i><p class="text-[10px] text-gray-400 font-bold">لا توجد وسائط مختارة</p></div>`;
+                }
+            }
+            lucide.createIcons();
+        }
+
+        window.testAdAnim = function() {
+            const overlay = document.getElementById('live-ad-overlay');
+            if (overlay) {
+                overlay.style.opacity = '0';
+                overlay.style.transform = 'translateY(20px)';
+                setTimeout(() => {
+                    overlay.style.opacity = '1';
+                    overlay.style.transform = 'translateY(0)';
+                }, 100);
+            }
+        }
+
+        window.publishAd = function() {
+            showToast('تم تحديث إعلانات AppForge بنجاح في جميع أجهزة العملاء!');
+        }
+
+        window.resetPlatform = function() {
+            if(confirm('تحذير: هذا الإجراء سيمسح كافة بيانات AppForge نهائياً. هل تريد المتابعة؟')) {
+                apps = [];
+                showToast('تم تصفير المنصة بنجاح', 'trash-2', 'red');
+                renderAppsTable();
+                showTab('dashboard');
+            }
+        }
+
+        // Global Toast
+        function showToast(msg, icon = 'check-circle', color = 'green') {
+            const toast = document.getElementById('toast');
+            const text = document.getElementById('toast-text');
+            const iconEl = document.getElementById('toast-icon');
+            
+            if (!toast || !text || !iconEl) return;
+
+            text.innerText = msg;
+            iconEl.setAttribute('data-lucide', icon);
+            
+            const colorMap = {
+                'green': 'text-green-400',
+                'red': 'text-red-400',
+                'orange': 'text-orange-400'
+            };
+            
+            iconEl.className = colorMap[color] || 'text-green-400';
+            lucide.createIcons();
+            
+            toast.style.opacity = '1';
+            toast.style.transform = 'translateY(0)';
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(40px)';
+            }, 3000);
+        }
+
+        // Initialization
+        document.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            renderAppsTable();
+            // Attach showTab to window to make it accessible by inline onclick
+            window.showTab = showTab;
+        });
+    </script>
+</body>
+</html>
